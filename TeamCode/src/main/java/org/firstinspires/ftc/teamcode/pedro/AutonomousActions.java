@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -10,27 +11,28 @@ import com.qualcomm.robotcore.hardware.Servo;
  * Common mechanism actions for autonomous routines (Shooter, Servos, Intake).
  * Reusable helper that manages non-blocking timers so routines can execute actions cleanly between path steps.
  */
+@Configurable
 public class AutonomousActions {
 
-    // Default Tuning Constants
-    public static double POLLEN_SHOOTER_MAX_SPEED = 2000.0;
-    public static double NECTOR_SHOOTER_MAX_SPEED = 500.0;
+    // Default Tuning Constants (Shared with TeleOp)
+    public static double POLLEN_SHOOTER_MAX_SPEED = 2200;
+    public static double NECTOR_SHOOTER_MAX_SPEED = 2400;
     public static double INTAKE_MAX_SPEED = 1500.0;
     public static double OUTPUT_MAX_SPEED = 2800.0;
 
     public static boolean POLLEN_SHOOTER_REVERSE = true;
     public static boolean NECTOR_SHOOTER_REVERSE = false;
-    public static boolean REVERSE_INTAKE_DIRECTION = false;
+    public static boolean REVERSE_INTAKE_DIRECTION = true;
 
     public static double SERVO_CENTER_DEG = 150.0;
     public static double SERVO_TOTAL_RANGE_DEG = 300.0;
     public static double POLLEN_SERVO_RELATIVE_DEG = 90.0;
     public static double NECTOR_SERVO_RELATIVE_DEG = 90.0;
-    public static boolean POLLEN_SERVO_CCW = true;
+    public static boolean POLLEN_SERVO_CCW = false;
     public static boolean NECTOR_SERVO_CCW = false;
 
     public static double INTAKE_P = 10.0, INTAKE_I = 0.0, INTAKE_D = 0.0, INTAKE_F = 12.0;
-    public static double SHOOTER_P = 10.0, SHOOTER_I = 0.0, SHOOTER_D = 0.0, SHOOTER_F = 12.0;
+    public static double SHOOTER_P = 0.125, SHOOTER_I = 0.0, SHOOTER_D = 0.0, SHOOTER_F = 12.5;
 
     private DcMotorEx intakeMotor;
     private DcMotorEx pollenShooter;

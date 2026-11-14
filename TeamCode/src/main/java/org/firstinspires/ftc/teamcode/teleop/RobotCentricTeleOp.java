@@ -47,10 +47,10 @@ public class RobotCentricTeleOp extends OpMode {
     // =========================================================================
 
     // a) PID Controller Parameters
-    public static double SHOOTER_P = 10.0;
+    public static double SHOOTER_P = 0.125;
     public static double SHOOTER_I = 0.0;
     public static double SHOOTER_D = 0.0;
-    public static double SHOOTER_F = 12.0;
+    public static double SHOOTER_F = 12.5;
 
     // b) Servo Parameters
     public static String POLLEN_SERVO_NAME = "pollen_servo";
@@ -59,14 +59,14 @@ public class RobotCentricTeleOp extends OpMode {
     public static double SERVO_TOTAL_RANGE_DEG = 300.0;  // Total physical range
     public static double POLLEN_SERVO_RELATIVE_DEG = 90.0; // degrees from center for pollen_servo
     public static double NECTOR_SERVO_RELATIVE_DEG = 90.0; // degrees from center for nector_servo
-    public static boolean POLLEN_SERVO_CCW = true;  // true = CCW (+offset from 150°)
-    public static boolean NECTOR_SERVO_CCW = false; // false = CW (-offset from 150°)
+    public static boolean POLLEN_SERVO_CCW = false;  // true = CCW (+offset from 150°)
+    public static boolean NECTOR_SERVO_CCW = false;  // true = CCW (+offset from 150° - opposite of previous CW)
 
     // c) Shooter Motor Parameters
     public static String POLLEN_SHOOTER_NAME = "pollen_shooter";
     public static String NECTOR_SHOOTER_NAME = "nector_shooter";
-    public static double POLLEN_SHOOTER_MAX_SPEED = 2000.0; // ticks/sec - editable in Panels
-    public static double NECTOR_SHOOTER_MAX_SPEED = 500.0;  // ticks/sec - editable in Panels
+    public static double POLLEN_SHOOTER_MAX_SPEED = 2200.0; // ticks/sec - editable in Panels
+    public static double NECTOR_SHOOTER_MAX_SPEED = 2400.0;  // ticks/sec - editable in Panels
     public static boolean POLLEN_SHOOTER_REVERSE = true;    // independent direction toggle in Panels
     public static boolean NECTOR_SHOOTER_REVERSE = false;   // independent direction toggle in Panels
     public static boolean shootersRunning = false;
@@ -214,7 +214,7 @@ public class RobotCentricTeleOp extends OpMode {
             nectorShooter.setDirection(NECTOR_SHOOTER_REVERSE ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
             nectorShooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(SHOOTER_P, SHOOTER_I, SHOOTER_D, SHOOTER_F));
             nectorShooter.setVelocity(shootersRunning ? NECTOR_SHOOTER_MAX_SPEED : 0);
-            telemetry.addData("Nector Shooter Speed", nectorShooter.getVelocity());
+            telemetry.addData("Nector Shooter Speed", Math.abs(nectorShooter.getVelocity()));
         }
 
         // --- Dual Servo Controls (Gamepad 2 Triggers - Center-Relative 150°) ---

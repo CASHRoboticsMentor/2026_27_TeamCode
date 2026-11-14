@@ -32,7 +32,7 @@ public class SensorMotorServoTest extends OpMode {
 
     // Direction looking at shaft (true = Counter-Clockwise [CCW], false = Clockwise [CW])
     public static boolean POLLEN_SERVO_CCW = true;  // CCW (+offset from 150°)
-    public static boolean NECTOR_SERVO_CCW = false; // CW (-offset from 150°)
+    public static boolean NECTOR_SERVO_CCW = true;  // CCW (+offset from 150°)
 
     private Servo pollenServo;
     private Servo nectorServo;

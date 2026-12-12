@@ -16,8 +16,11 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
+import com.turtletracerlib.pathing.NamedCommands;
+
 public class Constants {
     public static Follower create(HardwareMap h) {
+        NamedCommands.bindHardware(h);
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),
                 new Mecanum(h, drivetrainConfig),

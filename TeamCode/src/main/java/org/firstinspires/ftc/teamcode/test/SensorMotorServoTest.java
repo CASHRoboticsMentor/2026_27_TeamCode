@@ -5,65 +5,57 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.pedro.RobotConfig;
+
 /**
- * Standalone bench test for pollen_servo and nector_servo using center-relative degrees (150° center).
+ * Standalone bench test for pollen_servo and nector_servo using continuous repeating cycle mode.
  *
- * Gamepad 2 Left Trigger: Rotates pollen_servo relative to center (150°) by POLLEN_SERVO_RELATIVE_DEG in CCW/CW direction.
- * Gamepad 2 Right Trigger: Rotates nector_servo relative to center (150°) by NECTOR_SERVO_RELATIVE_DEG in CW/CCW direction.
- *
- * Released trigger state returns both servos back to center position (150° / command 0.5).
- * All degree offsets and direction flags are live-editable from the Panels web dashboard.
+ * Gamepad 2 Triggers: Holding down Left or Right trigger causes the respective servo
+ * to continuously cycle back and forth between center (150°) and target position.
  */
 @Configurable
 @TeleOp(name = "Test: Pollen & Nector Servos", group = "Test")
 public class SensorMotorServoTest extends OpMode {
 
-    // Configurable Servo hardware device names
-    public static String POLLEN_SERVO_NAME = "pollen_servo";
-    public static String NECTOR_SERVO_NAME = "nector_servo";
-
-    // Center position degrees (command 0.5) and physical range
-    public static double SERVO_CENTER_DEG = 150.0;
-    public static double SERVO_TOTAL_RANGE_DEG = 300.0;
-
-    // Relative degree offset from center on trigger press
-    public static double POLLEN_SERVO_RELATIVE_DEG = 90.0; // degrees from center
-    public static double NECTOR_SERVO_RELATIVE_DEG = 90.0; // degrees from center
-
-    // Direction looking at shaft (true = Counter-Clockwise [CCW], false = Clockwise [CW])
-    public static boolean POLLEN_SERVO_CCW = true;  // CCW (+offset from 150°)
-    public static boolean NECTOR_SERVO_CCW = true;  // CCW (+offset from 150°)
-
     private Servo pollenServo;
     private Servo nectorServo;
+
+    // Continuous Repeating Servo Cycle State Variables
+    private boolean pollenCyclingContinuous = false;
+    private double pollenCycleTimer = 0;
+    private boolean pollenTargetState = false;
+
+    private boolean nectorCyclingContinuous = false;
+    private double nectorCycleTimer = 0;
+    private boolean nectorTargetState = false;
 
     @Override
     public void init() {
         try {
-            pollenServo = hardwareMap.get(Servo.class, POLLEN_SERVO_NAME);
+            pollenServo = hardwareMap.get(Servo.class, RobotConfig.PollenServo.NAME);
             pollenServo.setPosition(centerDegreesToCommand());
         } catch (Exception e) {
-            telemetry.addData("Warning", "Pollen servo '%s' not found", POLLEN_SERVO_NAME);
+            telemetry.addData("Warning", "Pollen servo not found");
         }
 
         try {
-            nectorServo = hardwareMap.get(Servo.class, NECTOR_SERVO_NAME);
+            nectorServo = hardwareMap.get(Servo.class, RobotConfig.NectorServo.NAME);
             nectorServo.setPosition(centerDegreesToCommand());
         } catch (Exception e) {
-            telemetry.addData("Warning", "Nector servo '%s' not found", NECTOR_SERVO_NAME);
+            telemetry.addData("Warning", "Nector servo not found");
         }
 
-        telemetry.addLine("Pollen & Nector Servo Test Initialized (Center-Relative Mode)");
+        telemetry.addLine("Pollen & Nector Continuous Servo Test Initialized");
         telemetry.update();
     }
 
     private double centerDegreesToCommand() {
-        return SERVO_CENTER_DEG / SERVO_TOTAL_RANGE_DEG;
+        return RobotConfig.SystemSettings.SERVO_CENTER_DEG / RobotConfig.SystemSettings.SERVO_TOTAL_RANGE_DEG;
     }
 
     private double centerRelativeDegreesToCommand(double relativeDegrees, boolean isCCW) {
-        double absoluteDegrees = isCCW ? (SERVO_CENTER_DEG + relativeDegrees) : (SERVO_CENTER_DEG - relativeDegrees);
-        return Math.max(0.0, Math.min(1.0, absoluteDegrees / SERVO_TOTAL_RANGE_DEG));
+        double absoluteDegrees = isCCW ? (RobotConfig.SystemSettings.SERVO_CENTER_DEG + relativeDegrees) : (RobotConfig.SystemSettings.SERVO_CENTER_DEG - relativeDegrees);
+        return Math.max(0.0, Math.min(1.0, absoluteDegrees / RobotConfig.SystemSettings.SERVO_TOTAL_RANGE_DEG));
     }
 
     @Override
@@ -71,18 +63,52 @@ public class SensorMotorServoTest extends OpMode {
         boolean leftTriggerPressed = gamepad2.left_trigger > 0.1 || gamepad1.left_trigger > 0.1;
         boolean rightTriggerPressed = gamepad2.right_trigger > 0.1 || gamepad1.right_trigger > 0.1;
 
+        // Pollen Servo Continuous Cycle
         if (pollenServo != null) {
-            double command = leftTriggerPressed ? centerRelativeDegreesToCommand(POLLEN_SERVO_RELATIVE_DEG, POLLEN_SERVO_CCW) : centerDegreesToCommand();
-            pollenServo.setPosition(command);
-            double currentAngle = command * SERVO_TOTAL_RANGE_DEG;
-            telemetry.addData("Pollen Target Angle", "%.1f° (Cmd: %.3f)", currentAngle, command);
+            if (leftTriggerPressed) {
+                if (!pollenCyclingContinuous) {
+                    pollenCyclingContinuous = true;
+                    pollenTargetState = true;
+                    pollenCycleTimer = getRuntime() + RobotConfig.PollenServo.FIRE_TIME_SEC;
+                } else if (getRuntime() >= pollenCycleTimer) {
+                    pollenTargetState = !pollenTargetState;
+                    pollenCycleTimer = getRuntime() + RobotConfig.PollenServo.FIRE_TIME_SEC;
+                }
+
+                double command = pollenTargetState ?
+                        centerRelativeDegreesToCommand(RobotConfig.PollenServo.RELATIVE_DEG, RobotConfig.PollenServo.CCW) :
+                        centerDegreesToCommand();
+                pollenServo.setPosition(command);
+            } else {
+                pollenCyclingContinuous = false;
+                pollenTargetState = false;
+                pollenServo.setPosition(centerDegreesToCommand());
+            }
+            telemetry.addData("Pollen Cycling", pollenCyclingContinuous);
         }
 
+        // Nector Servo Continuous Cycle
         if (nectorServo != null) {
-            double command = rightTriggerPressed ? centerRelativeDegreesToCommand(NECTOR_SERVO_RELATIVE_DEG, NECTOR_SERVO_CCW) : centerDegreesToCommand();
-            nectorServo.setPosition(command);
-            double currentAngle = command * SERVO_TOTAL_RANGE_DEG;
-            telemetry.addData("Nector Target Angle", "%.1f° (Cmd: %.3f)", currentAngle, command);
+            if (rightTriggerPressed) {
+                if (!nectorCyclingContinuous) {
+                    nectorCyclingContinuous = true;
+                    nectorTargetState = true;
+                    nectorCycleTimer = getRuntime() + RobotConfig.NectorServo.FIRE_TIME_SEC;
+                } else if (getRuntime() >= nectorCycleTimer) {
+                    nectorTargetState = !nectorTargetState;
+                    nectorCycleTimer = getRuntime() + RobotConfig.NectorServo.FIRE_TIME_SEC;
+                }
+
+                double command = nectorTargetState ?
+                        centerRelativeDegreesToCommand(RobotConfig.NectorServo.RELATIVE_DEG, RobotConfig.NectorServo.CCW) :
+                        centerDegreesToCommand();
+                nectorServo.setPosition(command);
+            } else {
+                nectorCyclingContinuous = false;
+                nectorTargetState = false;
+                nectorServo.setPosition(centerDegreesToCommand());
+            }
+            telemetry.addData("Nector Cycling", nectorCyclingContinuous);
         }
 
         telemetry.addData("Left Trigger (Pollen)", leftTriggerPressed);

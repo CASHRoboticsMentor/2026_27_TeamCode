@@ -16,7 +16,7 @@ public class RobotConfig {
     @Configurable
     public static class PollenShooter {
         public static String NAME = "pollen_shooter";
-        public static double MAX_SPEED = 1900.0; // ticks/sec
+        public static double MAX_SPEED = 1950.0; // ticks/sec
         public static boolean REVERSE = true;
         public static double P = 60;
         public static double I = .1;
@@ -96,5 +96,14 @@ public class RobotConfig {
     @Configurable
     public static class AutonomousSettings {
         public static double PATH_MAX_VELOCITY = 25; // Max velocity constraint for autonomous paths (inches/sec)
+    }
+
+    @Configurable
+    public static class RedAllianceTargets {
+        public static double GARDEN_TARGET_X = 55.0;
+        public static double GARDEN_TARGET_Y = 52.9;
+        public static double FLOWER_TARGET_X = 65.0;
+        public static double FLOWER_TARGET_Y = 88.7;
+        public static double AUTO_AIM_P = 1.0; // Heading alignment gain
     }
 }

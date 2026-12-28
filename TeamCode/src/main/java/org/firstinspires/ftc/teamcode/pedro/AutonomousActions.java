@@ -49,7 +49,6 @@ public class AutonomousActions {
         this.pollenNeedsReset = false;
         this.nectorNeedsReset = false;
         this.isMultiFiring = false;
-        resetServos();
     }
 
     private double centerDegreesToCommand() {

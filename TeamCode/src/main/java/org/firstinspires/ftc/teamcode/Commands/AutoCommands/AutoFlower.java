@@ -86,7 +86,7 @@ public class AutoFlower extends OpMode {
       line2 = curve(
               p.of(60.000, 128.308, 0.0),
               p.of(53.979, 110.556, 0.0),
-              p.of(11.828, 124.879, 0.0)
+              p.of(2.828, 124.879, 0.0)
       ).linear(Math.toRadians(90), Math.toRadians(90));
     }
   }
@@ -113,7 +113,7 @@ public class AutoFlower extends OpMode {
         setPathState(3);
         break;
       case 3:
-        if (pathTimer.milliseconds() > 16000) {
+        if (pathTimer.milliseconds() > 9000) {
           setPathState(4);
         }
         break;
@@ -124,7 +124,7 @@ public class AutoFlower extends OpMode {
         if (pathTimer.seconds() < 0.05) { // Run once on entry
           NamedCommands.fireMulti(4); // <--- Pass any number of fires here!
         }
-        if (pathTimer.milliseconds() > 4000) {
+        if (pathTimer.milliseconds() > 3000) {
           setPathState(6);
         }
         break;

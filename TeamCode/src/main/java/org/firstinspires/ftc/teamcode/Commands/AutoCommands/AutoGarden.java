@@ -95,13 +95,13 @@ public class AutoGarden extends OpMode {
               p.of(31.800, 14.140, 0.0)
       ).linear(Math.toRadians(-90), Math.toRadians(-175));
 
-      line3 = line(p.of(31.800, 12.140, 0.0), p.of(10.000, 11.000, 0.0)).linear(
+      line3 = line(p.of(31.800, 12.140, 0.0), p.of(11.5000, 11.000, 0.0)).linear(
               Math.toRadians(-175),
               Math.toRadians(180))
               .with(Constants.foresightConfig.maxVelocityConstraint.at(RobotConfig.AutonomousSettings.PATH_MAX_VELOCITY));
 
       line4 = curve(
-              p.of(10.000, 11.000, 0.0),
+              p.of(11.500, 11.000, 0.0),
               p.of(26.657, 26.082, 0.0),
               p.of(30.000, 124.000, 0.0)
       ).linear(Math.toRadians(180), Math.toRadians(143.3));
